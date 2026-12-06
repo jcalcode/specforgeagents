@@ -1,0 +1,24 @@
+# Changelog
+
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- Plantilla inicial del flujo de desarrollo con agentes.
+- Documentación en capas: catálogo de funcionalidades, arquitectura, runbook e índice (`docs/README.md`).
+- Controles automáticos de documentación: `scripts/docs-check.sh`, `scripts/changelog-check.sh`, lint de docstrings en Python y jobs de Markdown y CHANGELOG en el CI.
+- Revisión de la documentación por el `revisor` y documentación del código como parte de la tarea del `desarrollador`.
+- `scripts/setup-github.sh`: configura en GitHub, con un comando, la protección de `main`, los ajustes de Actions y la seguridad.
+- `docs/guia-specforgeagents.md` reescrita como guía paso a paso (preparar, publicar la plantilla, crear apps, trabajar día a día, Dependabot, problemas frecuentes).
+
+### Changed
+
+- El `README.md` de la raíz pasa a ser el de la app; la guía del marco está en `docs/guia-specforgeagents.md`.
+- Acciones del CI fijadas por SHA de commit y Dependabot con cooldown y agrupación de actualizaciones.
+- La revisión de dependencias solo se ejecuta en repos públicos (o con la variable `ENABLE_DEPENDENCY_REVIEW`).
+- El job de Gitleaks recibe el permiso `pull-requests: read` para poder analizar pull requests (sin él falla con un 403).
+- El marco pasa a llamarse **SpecForgeAgents**.
+- El `documentador` pasa a usar el modelo `sonnet`.
+- Los planes técnicos se guardan en `docs/spec/planes/`.

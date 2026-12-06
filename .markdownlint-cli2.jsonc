@@ -1,0 +1,30 @@
+{
+  // Configuración de markdownlint para la documentación del proyecto.
+  // Se ignoran .claude/ (son instrucciones para agentes, no documentación) y las plantillas con marcadores.
+  // Reglas de puro estilo (espacios en blanco y formato de tablas) desactivadas: los agentes y las personas
+  // las incumplen sin que afecte a la lectura. Se mantienen las que detectan errores reales (enlaces, listas,
+  // encabezados duplicados, bloques de código sin lenguaje...).
+  "config": {
+    "default": true,
+    "MD013": false,
+    "MD022": false,
+    "MD024": { "siblings_only": true },
+    "MD031": false,
+    "MD032": false,
+    "MD033": false,
+    "MD036": false,
+    "MD041": false,
+    "MD060": false
+  },
+  "globs": ["**/*.md"],
+  "ignores": [
+    ".claude/**",
+    "node_modules/**",
+    "vendor/**",
+    ".venv/**",
+    "venv/**",
+    "CLAUDE.md",
+    ".github/pull_request_template.md",
+    "docs/**/_plantilla.md"
+  ]
+}

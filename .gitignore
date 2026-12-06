@@ -1,0 +1,28 @@
+# Secretos
+.env
+.env.*
+!.env.example
+secrets/
+
+# Claude Code (configuración personal de cada máquina)
+.claude/settings.local.json
+
+# Dependencias y entornos
+node_modules/
+.venv/
+venv/
+__pycache__/
+vendor/
+
+# Build y cobertura
+dist/
+build/
+coverage/
+.coverage
+*.log
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

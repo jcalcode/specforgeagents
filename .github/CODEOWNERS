@@ -1,0 +1,10 @@
+# Propietario del código. Cambia @jcalcode por otro usuario o equipo si lo necesitas.
+# Con "Require review from Code Owners" activado en la protección de la rama,
+# ningún cambio en estas rutas se fusiona sin tu revisión.
+
+*                 @jcalcode
+/.claude/         @jcalcode
+/.github/         @jcalcode
+/scripts/         @jcalcode
+/docs/spec/       @jcalcode
+/docs/adr/        @jcalcode
