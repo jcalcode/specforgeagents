@@ -18,6 +18,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - El `README.md` de la raíz pasa a ser el de la app; la guía del marco está en `docs/guia-specforgeagents.md`.
 - Acciones del CI fijadas por SHA de commit y Dependabot con cooldown y agrupación de actualizaciones.
 - La revisión de dependencias solo se ejecuta en repos públicos (o con la variable `ENABLE_DEPENDENCY_REVIEW`).
+- `setup-github.sh` ya no confunde un error del listado de rulesets con un identificador.
 - El job de Gitleaks recibe el permiso `pull-requests: read` para poder analizar pull requests (sin él falla con un 403).
 - El marco pasa a llamarse **SpecForgeAgents**.
 - El `documentador` pasa a usar el modelo `sonnet`.
