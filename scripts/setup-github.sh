@@ -153,6 +153,8 @@ EOF
 aplicar_ruleset() {
   local id
   id="$(gh api "repos/$REPO/rulesets" --jq '.[] | select(.name=="proteger-main") | .id' 2>/dev/null | head -n 1)"
+  # Si el listado falló (p. ej. plan sin rulesets), gh imprime el error como texto: solo vale un id numérico.
+  case "$id" in ''|*[!0-9]*) id="" ;; esac
   if [ -n "$id" ]; then
     ruleset_json | gh api -X PUT "repos/$REPO/rulesets/$id" --input -
   else

@@ -227,7 +227,7 @@ Sustituye `NUMERO` por el número del PR. Reglas:
 | Qué ves | Qué significa y qué hacer |
 |---|---|
 | `command not found: gh` | Instala: `brew install gh` y luego `gh auth login` |
-| `Upgrade to GitHub Pro or make this repository public` | Tu plan gratuito no permite esa función en repos privados. Opciones: hacer público el repo (si no tiene nada confidencial) o seguir sin esa protección revisando tú cada PR |
+| `Upgrade to GitHub Pro or make this repository public` o `Secret scanning is not available` | Tu plan gratuito no permite esa función en repos privados. Si el repo no tiene nada confidencial (la plantilla no lo tiene), hazlo público y vuelve a ejecutar el script: `gh repo edit --visibility public --accept-visibility-change-consequences` y después `bash scripts/setup-github.sh`. Si debe seguir privado, la alternativa es un plan de pago de GitHub; sin él, el control recae en que revises tú cada PR antes de fusionar |
 | `git push origin main` rechazado | Es lo esperado: `main` está protegida. Usa una rama y un PR (Parte 4) |
 | El hook dice que no se puede hacer commit en `main` | Igual: crea antes una rama con `git checkout -b feat/lo-que-sea` |
 | «Hay cambios de código pero CHANGELOG.md no se ha modificado» | Pide a Claude que añada la entrada en `## [Unreleased]`, o usa la etiqueta `sin-changelog` si no afecta a nadie |
