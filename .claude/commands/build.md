@@ -17,16 +17,21 @@ Invoca al subagente `arquitecto` con la spec. Guarda su plan en `docs/spec/plane
 - Si el plan toca **zonas sensibles** o añade **dependencias nuevas**, preséntaselo al usuario y espera su aprobación explícita antes de seguir.
 - Si propone un ADR, crea el fichero en `docs/adr/`.
 - Si el arquitecto devuelve preguntas abiertas, pásaselas al usuario.
+- El plan agrupa las tareas en bloques de 5 como máximo. Si hay más de un bloque, enseña al usuario las subramas propuestas.
 
-## Paso 2. Rama
-Crea la rama `feat/<spec-id>-<slug>` (los cambios de `docs/spec/` pendientes se mantienen). Nunca trabajes en `main`/`master`.
+## Paso 2. Ramas
+Parte siempre de `develop` actualizado (`git switch develop && git pull`). Nunca trabajes en `main`, `master` ni `develop`.
+- **Rama de la funcionalidad**: `feat/<spec-id>-<slug>`, con 5 commits como máximo (una tarea = un commit).
+- **Si hay más de un bloque de tareas**, cada bloque va en una subrama `feat/<spec-id>-<slug>-<bloque>` creada desde la rama de la funcionalidad. Las subramas se fusionan en ella con squash, y ella en `develop` con squash.
+- Los nombres de subrama llevan guion, nunca barra (`feat/x-ui`, no `feat/x/ui`): Git no admite una rama y una carpeta con el mismo nombre.
+- Los cambios de `docs/spec/` pendientes se mantienen. Antes de subir, comprueba el límite con `BASE=origin/<rama base> bash scripts/branch-check.sh`.
 
 ## Paso 3. Por cada tarea del plan, en orden
 a. `tester`: escribe los tests de los `AC-n` de esa tarea y confirma que fallan por el motivo correcto.
 b. `desarrollador`: implementa solo esa tarea hasta que `bash scripts/check.sh` pase.
    - Si el desarrollador dice que un test es incorrecto, **no lo cambies tú ni él**: vuelve al `tester` con el motivo, o al usuario si el problema está en la spec.
    - Si pide una dependencia nueva, para y pide aprobación al usuario.
-c. Commit de la tarea (Conventional Commits).
+c. Un commit por tarea (Conventional Commits). Si la rama llega a 5 commits y quedan tareas, para y sigue en una subrama nueva.
 
 Límite: máximo 3 ciclos de corrección por el mismo fallo. Si no converge, para y explica el bloqueo al usuario.
 

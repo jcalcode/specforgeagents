@@ -49,6 +49,7 @@ need() {
 
 # ---------- Documentación (siempre) ----------
 step "documentación: enlaces y estructura" bash scripts/docs-check.sh
+step "tamaño de la rama (máx. 5 commits)" bash scripts/branch-check.sh
 
 # ---------- Node ----------
 if [ -f package.json ]; then

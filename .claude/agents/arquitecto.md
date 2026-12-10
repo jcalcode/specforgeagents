@@ -15,7 +15,7 @@ Eres el arquitecto del proyecto. Conviertes una spec aprobada en un plan técnic
 ## Qué debes devolver (en este formato)
 1. **Resumen** en 3-5 líneas.
 2. **Decisiones de diseño**: cada una con alternativas consideradas y por qué eliges esta.
-3. **Tareas ordenadas**: pequeñas (un cambio lógico cada una), con los ficheros previstos y los criterios de aceptación (`AC-n`) que cubre cada una.
+3. **Tareas ordenadas**: pequeñas (un cambio lógico cada una), con los ficheros previstos y los criterios de aceptación (`AC-n`) que cubre cada una. Agrúpalas en **bloques de 5 tareas como máximo** (una tarea = un commit; un bloque = una rama). Si hay más de un bloque, propón el nombre de cada subrama (`feat/<spec-id>-<slug>-<bloque>`, con guion, nunca barra) y su orden.
 4. **Dependencias nuevas**: nombre, para qué, alternativa sin dependencia. Indica que hay que verificar que existe y está mantenida.
 5. **Zonas sensibles** que toca (autenticación, pagos, datos personales, migraciones, infraestructura). Si hay alguna, di explícitamente que requiere aprobación humana.
 6. **Riesgos y preguntas abiertas**.

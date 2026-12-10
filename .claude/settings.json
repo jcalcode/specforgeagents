@@ -47,6 +47,7 @@
       "Edit(./scripts/check.sh)",
       "Edit(./scripts/docs-check.sh)",
       "Edit(./scripts/changelog-check.sh)",
+      "Edit(./scripts/branch-check.sh)",
       "Edit(./scripts/setup-github.sh)",
       "Edit(./.github/workflows/**)",
       "Bash(sudo:*)",
