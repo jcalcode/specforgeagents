@@ -31,6 +31,8 @@ m 'chmod[[:space:]]+(-R[[:space:]]+)?777'                               && block
 m '--no-verify'                                                         && block "saltarse hooks de git (--no-verify)"
 m 'git[[:space:]]+(reset[[:space:]]+--hard|clean[[:space:]]+-[a-zA-Z]*f)' && block "operación git destructiva (reset --hard / clean -f)"
 m 'git[[:space:]]+push.*(--force|--force-with-lease|[[:space:]]-f([[:space:]]|$))' && block "push forzado"
+m 'gh[[:space:]]+pr[[:space:]]+merge[^|;&]*--admin'                       && block "merge con --admin (se salta las protecciones de la rama)"
+m 'gh[[:space:]]+(repo[[:space:]]+delete|auth[[:space:]]+token|secret)([[:space:]]|$)' && block "comando de gh que borra el repo o expone credenciales"
 me '(^|[[:space:]/"'"'"'])\.env([[:space:]"'"'"';|&]|$|\.)'             && block "acceso a ficheros .env (pueden contener secretos)"
 m '(^|[;&|"[:space:]])(printenv|env)[[:space:]]*($|[;&|"])'               && block "volcado de variables de entorno (pueden contener secretos)"
 

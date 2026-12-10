@@ -12,6 +12,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Revisión de la documentación por el `revisor` y documentación del código como parte de la tarea del `desarrollador`.
 - `scripts/setup-github.sh`: configura en GitHub, con un comando, la protección de `main`, los ajustes de Actions y la seguridad.
 - `docs/guia-specforgeagents.md` reescrita como guía paso a paso (preparar, publicar la plantilla, crear apps, trabajar día a día, Dependabot, problemas frecuentes).
+- Guía de instalación en Windows con WSL 2 + Ubuntu (herramientas, `gh` desde el repositorio oficial de GitHub, trabajo en `~/proyectos`, VS Code con la extensión WSL) e instalador oficial de Claude Code con la línea del `PATH`.
+- `.gitattributes` con `*.sh text eol=lf` para que los scripts funcionen aunque el repo se clone en Windows.
+- Permisos de `gh` en `.claude/settings.json`: lectura de PR y ejecuciones permitida; `gh pr merge`, `gh pr comment`, `gh pr edit` y `gh api` con confirmación; `gh repo delete`, `gh auth token` y `gh secret` denegados.
+- Bloqueos nuevos en el hook `guard.sh`: merge con `--admin` y los comandos de `gh` que borran el repo o exponen credenciales.
 
 ### Changed
 
@@ -23,3 +27,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - El marco pasa a llamarse **SpecForgeAgents**.
 - El `documentador` pasa a usar el modelo `sonnet`.
 - Los planes técnicos se guardan en `docs/spec/planes/`.
+- Los agentes pueden abrir el PR cuando el usuario lo pida; el merge solo se ejecuta con su confirmación explícita, con los checks en verde y nunca con `--admin` (`SECURITY.md`, `/build` y la Parte 4.3 de la guía).
+- La guía crea las apps en `~/proyectos`, comprueba los subagentes preguntándole a Claude (el asistente `/agents` ya no existe) y usa la variable `N` para el número del PR de Dependabot.
+
+### Fixed
+
+- Aviso `Deny rule Write(...) never matches`: se retiran las reglas `Write(...)` de `.claude/settings.json` y los controles se protegen solo con reglas `Edit`.
+- Nuevas entradas en problemas frecuentes para `claude: command not found` y `\r: command not found`.

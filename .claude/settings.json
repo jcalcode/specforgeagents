@@ -12,7 +12,14 @@
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(bash scripts/check.sh:*)",
-      "Bash(ls:*)"
+      "Bash(ls:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh run view:*)"
     ],
     "ask": [
       "Bash(git push:*)",
@@ -21,7 +28,11 @@
       "Bash(pip install:*)",
       "Bash(pip3 install:*)",
       "Bash(composer require:*)",
-      "Bash(composer install:*)"
+      "Bash(composer install:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh pr comment:*)",
+      "Bash(gh pr edit:*)",
+      "Bash(gh api:*)"
     ],
     "deny": [
       "Read(./.env)",
@@ -32,23 +43,19 @@
       "Read(./.env.test)",
       "Read(./secrets/**)",
       "Edit(./.claude/settings.json)",
-      "Write(./.claude/settings.json)",
       "Edit(./scripts/hooks/**)",
-      "Write(./scripts/hooks/**)",
       "Edit(./scripts/check.sh)",
-      "Write(./scripts/check.sh)",
       "Edit(./scripts/docs-check.sh)",
-      "Write(./scripts/docs-check.sh)",
       "Edit(./scripts/changelog-check.sh)",
-      "Write(./scripts/changelog-check.sh)",
       "Edit(./scripts/setup-github.sh)",
-      "Write(./scripts/setup-github.sh)",
       "Edit(./.github/workflows/**)",
-      "Write(./.github/workflows/**)",
       "Bash(sudo:*)",
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",
-      "Bash(rm -rf:*)"
+      "Bash(rm -rf:*)",
+      "Bash(gh repo delete:*)",
+      "Bash(gh auth token:*)",
+      "Bash(gh secret:*)"
     ]
   },
   "hooks": {

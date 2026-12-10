@@ -51,4 +51,4 @@ d. Solo con la documentación aprobada, marca la spec como `estado: implementada
   - Funcionalidades del catálogo creadas o modificadas.
   - Decisiones tomadas y dependencias añadidas.
   - Riesgos o puntos que conviene que un humano revise con atención.
-- **No hagas push ni abras PR sin preguntar.** Nunca hagas merge: lo decide el usuario tras el CI y la revisión humana.
+- Puedes hacer push y abrir el PR cuando el usuario lo pida (el push se aprueba en el prompt de permisos). El merge solo con la confirmación explícita del usuario y con todos los checks en verde; nunca con `--admin`.

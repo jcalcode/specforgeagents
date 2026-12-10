@@ -21,17 +21,75 @@ El `README.md` de la raíz es el de **tu app**. Esta guía explica **cómo se tr
 
 ### 1.1 Instalar las herramientas
 
+En macOS:
+
 ```bash
 brew install git gh
 ```
 
-Instala también Claude Code siguiendo las [instrucciones oficiales](https://docs.claude.com/en/docs/claude-code/overview) y comprueba que funciona:
+Si falla `brew`, instálalo desde <https://brew.sh>. En Linux o Windows, mira la sección [Windows](#windows-wsl-2--ubuntu) para instalar `git` y `gh` en Ubuntu.
+
+Instala Claude Code con el instalador oficial (macOS, Linux y WSL):
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+Añade su carpeta al `PATH` para que el terminal encuentre el comando `claude`. En macOS (zsh):
+
+```bash
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
+```
+
+En Linux y WSL (bash):
+
+```bash
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
+```
+
+Comprueba que funciona:
 
 ```bash
 git --version && gh --version && claude --version
 ```
 
-Debe imprimir las tres versiones. Si falla `brew`, instálalo desde <https://brew.sh>.
+Debe imprimir las tres versiones. Más detalles en las [instrucciones oficiales](https://docs.claude.com/en/docs/claude-code/overview).
+
+### Windows (WSL 2 + Ubuntu)
+
+En Windows se trabaja dentro de Ubuntu con WSL 2. Abre PowerShell **como administrador** y ejecuta:
+
+```powershell
+wsl --install
+```
+
+Reinicia si te lo pide, abre **Ubuntu** desde el menú Inicio y crea tu usuario. Desde ese momento, todos los comandos de esta guía se escriben en el terminal de Ubuntu.
+
+Instala las herramientas básicas:
+
+```bash
+sudo apt update && sudo apt install -y git curl unzip perl
+```
+
+Instala `gh` desde el repositorio oficial de GitHub (no uses el paquete de Ubuntu, que suele estar desactualizado):
+
+```bash
+sudo mkdir -p -m 755 /etc/apt/keyrings
+curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+  | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null
+sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+  | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
+sudo apt update && sudo apt install -y gh
+```
+
+Después instala Claude Code con el instalador de arriba (con la línea del `PATH` para `~/.bashrc`).
+
+Reglas para que todo funcione bien en WSL:
+
+- **Trabaja siempre en `~/proyectos`** (dentro de Ubuntu), **nunca en `/mnt/c`**: el disco de Windows es mucho más lento desde WSL y provoca problemas de permisos y de saltos de línea.
+- **Editor:** instala VS Code en Windows con la extensión **WSL** y ábrelo desde Ubuntu, dentro de la carpeta del proyecto, con `code .`.
+- **Si ves `\r: command not found`** al ejecutar un script, el repo se clonó con saltos de línea de Windows. Ejecuta `git config --global core.autocrlf input` y vuelve a clonar el repo.
 
 ### 1.2 Decirle a git quién eres (solo si nunca lo hiciste)
 
@@ -105,6 +163,12 @@ La fila de `CI` debe tener `✓`. Tarda menos de un minuto. La plantilla ya est�
 
 ## Parte 3: crear una app nueva (cada vez)
 
+Ve a tu carpeta de proyectos, para no crear la app dentro de otro repo:
+
+```bash
+mkdir -p ~/proyectos && cd ~/proyectos
+```
+
 Sustituye `MI-APP` por el nombre de tu app (sin espacios):
 
 ```bash
@@ -122,13 +186,15 @@ claude
 
 La primera vez, Claude Code pregunta si confías en la carpeta: acepta. También pide confirmar los hooks del proyecto: acéptalos (están en `scripts/hooks/` y puedes leerlos antes).
 
-Comprueba que está todo cargado, escribiendo estos comandos en Claude Code:
+Comprueba que está todo cargado, escribiendo esto en Claude Code:
 
 | Escribe | Debes ver |
 |---|---|
-| `/agents` | arquitecto, desarrollador, documentador, revisor, seguridad y tester |
+| `lista los subagentes disponibles en este proyecto` (pregúntaselo a Claude) | arquitecto, desarrollador, documentador, revisor, seguridad y tester |
 | `/hooks` | un hook en `PreToolUse` (Bash) y otro en `Stop` |
 | `/` | los comandos `/idea`, `/build` y `/cambio` |
+
+Al escribir `/` puede que la lista no muestre todos los comandos: no pasa nada, escribe `/idea` directamente y funcionará.
 
 Dile a Claude tu stack, con una frase como esta (cámbiala por la tuya):
 
@@ -185,7 +251,12 @@ gh pr checks --watch
 | Secretos (Gitleaks) | ✓ |
 | Revisión de dependencias | Saltado en repos privados (es normal) |
 
-### 4.3 Revisar y fusionar (esto lo haces tú, no el agente)
+### 4.3 Revisar y fusionar (lo decides tú)
+
+Claude puede abrir el PR por ti y también lanzar `gh pr merge`, pero Claude Code te pedirá confirmación **cada vez** antes de fusionar. La decisión es siempre tuya. Dos reglas que no se saltan nunca:
+
+- **Nunca se usa `--admin`** (se salta las protecciones de `main`; el hook lo bloquea).
+- **Nunca se fusiona con checks en rojo.**
 
 Mira qué cambia de verdad antes de fusionar:
 
@@ -212,14 +283,15 @@ Cada semana Dependabot abre **un solo PR** con las actualizaciones de las accion
 
 ```bash
 gh pr list --author "app/dependabot"
-gh pr view NUMERO
-gh pr checks NUMERO
+N=$(gh pr list --author "app/dependabot" --json number --jq '.[0].number')
+gh pr view $N
+gh pr checks $N
 ```
 
-Sustituye `NUMERO` por el número del PR. Reglas:
+La variable `N` guarda el número del PR de Dependabot más reciente, así no tienes que copiarlo a mano. Reglas:
 
-- **Todos los checks en verde:** lee las notas de versión del PR (sobre todo si hay saltos de versión mayor) y fusiona con `gh pr merge NUMERO --squash --delete-branch`.
-- **Algún check en rojo:** no fusiones. Pide que lo rehaga sobre `main` con `gh pr comment NUMERO --body "@dependabot rebase"`. Si sigue en rojo, lee el motivo con `gh run view --log-failed` y pídele ayuda a Claude Code.
+- **Todos los checks en verde:** lee las notas de versión del PR (sobre todo si hay saltos de versión mayor) y fusiona con `gh pr merge $N --squash --delete-branch`.
+- **Algún check en rojo:** no fusiones. Pide que lo rehaga sobre `main` con `gh pr comment $N --body "@dependabot rebase"`. Si sigue en rojo, lee el motivo con `gh run view --log-failed` y pídele ayuda a Claude Code.
 - **Nunca cambies a mano una acción a una etiqueta** (`@v4`): el CI las fija por SHA de commit, con la versión en un comentario. Solo Dependabot las actualiza.
 
 ## Parte 6: problemas frecuentes
@@ -237,6 +309,9 @@ Sustituye `NUMERO` por el número del PR. Reglas:
 | Aviso «Node.js 20 is deprecated» en el CI | Solo es un aviso. Se resuelve cuando Dependabot actualice esas acciones |
 | El hook Stop reintenta una y otra vez | Aplica el arreglo que pide `check.sh`. En una emergencia: `export CLAUDE_SKIP_STOP_CHECK=1` y vuelve a abrir `claude` |
 | «Revisión de dependencias» siempre en gris | Normal en repos privados: exige GitHub Advanced Security. Si lo tienes, crea la variable de repo `ENABLE_DEPENDENCY_REVIEW` con el valor `true` (*Settings → Secrets and variables → Actions → Variables*) |
+| `Deny rule Write(...) never matches` | Aviso de versiones anteriores de la plantilla. Ya corregido en v2.3: los ficheros de control se protegen solo con reglas `Edit`, que cubren también la escritura |
+| `claude: command not found` | Falta la línea del `PATH`: `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc` (en macOS, `~/.zshrc`) |
+| `\r: command not found` | El repo tiene saltos de línea de Windows: `git config --global core.autocrlf input` y vuelve a clonar el repo |
 | Gitleaks pide licencia | Solo ocurre si el repo está en una organización. Ver el comentario en `.github/workflows/ci.yml` |
 
 ## Qué configura el script de GitHub
