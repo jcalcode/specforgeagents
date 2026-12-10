@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, master]
+    branches: [main, master, develop]
 
 permissions:
   contents: read
@@ -82,6 +82,21 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: bash scripts/changelog-check.sh "origin/$BASE_REF"
+
+  # Máximo de commits por rama o subrama (scripts/branch-check.sh). No aplica a la release develop → main.
+  rama:
+    name: Tamaño de la rama (máx. 5 commits)
+    if: ${{ github.event_name == 'pull_request' && github.head_ref != 'develop' && github.actor != 'dependabot[bot]' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Comprobar commits de la rama
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: BASE="origin/$BASE_REF" bash scripts/branch-check.sh
 
   # Análisis estático de seguridad (SAST). Se instala por pip con la versión fijada (sin contenedor sin fijar).
   sast:

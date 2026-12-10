@@ -3,7 +3,8 @@
 # etiqueta, ajustes de Actions, alertas de seguridad y protección de la rama main.
 #
 # Uso (desde la carpeta del repo, con `gh` instalado y sesión iniciada):
-#   bash scripts/setup-github.sh                 # repo de una app
+#   bash scripts/setup-github.sh                 # repo de una app (crea develop y protege main y develop)
+#   bash scripts/setup-github.sh --sin-develop   # flujo con solo main
 #   bash scripts/setup-github.sh --template      # además, marca el repo como plantilla
 #   bash scripts/setup-github.sh --aprobaciones 1  # exige 1 aprobación en los PR (equipos; solo, déjalo en 0)
 #   bash scripts/setup-github.sh usuario/repo    # otro repo distinto al de la carpeta actual
@@ -14,12 +15,14 @@
 set -uo pipefail
 
 TEMPLATE=0
+DEVELOP=1
 APROBACIONES=0
 REPO=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --template) TEMPLATE=1 ;;
+    --template) TEMPLATE=1; DEVELOP=0 ;;
+    --sin-develop) DEVELOP=0 ;;
     --aprobaciones)
       shift
       APROBACIONES="${1:-}"
@@ -27,7 +30,7 @@ while [ $# -gt 0 ]; do
         ''|*[!0-9]*) echo "✘ --aprobaciones necesita un número (0, 1, 2…)." >&2; exit 2 ;;
       esac
       ;;
-    -h|--help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "✘ Opción desconocida: $1 (usa --help)" >&2; exit 2 ;;
     *) REPO="$1" ;;
   esac
@@ -114,8 +117,27 @@ paso "Secret scanning y push protection" \
     -f 'security_and_analysis[secret_scanning][status]=enabled' \
     -f 'security_and_analysis[secret_scanning_push_protection][status]=enabled'
 
-# --- 4. Protección de la rama main (ruleset) ---
-echo "4. Protección de la rama main"
+# --- 4. Ramas (develop) y protección (ruleset) ---
+echo "4. Ramas y protección"
+PRINCIPAL="$(gh repo view "$REPO" --json defaultBranchRef --jq .defaultBranchRef.name 2>/dev/null || echo main)"
+[ "$PRINCIPAL" = "develop" ] && PRINCIPAL="main"
+
+# shellcheck disable=SC2329  # se invoca a través de paso()
+crear_develop() {
+  gh api "repos/$REPO/branches/develop" >/dev/null 2>&1 && return 0
+  local sha
+  sha="$(gh api "repos/$REPO/git/ref/heads/$PRINCIPAL" --jq .object.sha)" || return 1
+  gh api -X POST "repos/$REPO/git/refs" -f ref=refs/heads/develop -f sha="$sha"
+}
+
+if [ "$DEVELOP" -eq 1 ]; then
+  paso "Rama 'develop' creada" "git push origin $PRINCIPAL:develop" crear_develop
+  paso "'develop' como rama por defecto" "Settings → General → Default branch → develop" \
+    gh repo edit "$REPO" --default-branch develop
+  REFS="\"~DEFAULT_BRANCH\", \"refs/heads/$PRINCIPAL\""
+else
+  REFS="\"~DEFAULT_BRANCH\""
+fi
 if [ "$APROBACIONES" -gt 0 ]; then CODE_OWNERS=true; else CODE_OWNERS=false; fi
 
 # shellcheck disable=SC2329  # se invoca a través de aplicar_ruleset
@@ -125,7 +147,7 @@ ruleset_json() {
   "name": "proteger-main",
   "target": "branch",
   "enforcement": "active",
-  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
+  "conditions": { "ref_name": { "include": [$REFS], "exclude": [] } },
   "bypass_actors": [],
   "rules": [
     { "type": "deletion" },
@@ -143,7 +165,8 @@ ruleset_json() {
           { "context": "Documentación (formato Markdown)" },
           { "context": "CHANGELOG actualizado" },
           { "context": "Seguridad (Semgrep)" },
-          { "context": "Secretos (Gitleaks)" } ] } }
+          { "context": "Secretos (Gitleaks)" },
+          { "context": "Tamaño de la rama (máx. 5 commits)" } ] } }
   ]
 }
 EOF
@@ -163,7 +186,7 @@ aplicar_ruleset() {
 }
 
 paso "Ruleset 'proteger-main' (PR obligatorio, checks del CI, sin force-push ni borrado)" \
-  "Settings → Rules → Rulesets → New branch ruleset: nombre proteger-main, Target: Default branch, marcar 'Restrict deletions', 'Block force pushes', 'Require a pull request before merging' y 'Require status checks to pass' (añade: Calidad (lint, tipos, tests), Documentación (formato Markdown), CHANGELOG actualizado, Seguridad (Semgrep), Secretos (Gitleaks))" \
+  "Settings → Rules → Rulesets → New branch ruleset: nombre proteger-main, Target: Default branch, marcar 'Restrict deletions', 'Block force pushes', 'Require a pull request before merging' y 'Require status checks to pass' (añade: Calidad (lint, tipos, tests), Documentación (formato Markdown), CHANGELOG actualizado, Seguridad (Semgrep), Secretos (Gitleaks), Tamaño de la rama (máx. 5 commits))" \
   aplicar_ruleset
 
 # --- 5. Plantilla (opcional) ---
@@ -178,6 +201,9 @@ fi
 echo
 if [ -z "$PENDIENTES" ]; then
   echo "✔ Todo configurado en $REPO."
+  if [ "$DEVELOP" -eq 1 ]; then
+    echo "  Rama de trabajo: git fetch origin && git switch develop   (las ramas feat/... salen de develop)."
+  fi
   echo "  Comprueba: git push origin main  (con commits nuevos, debe ser rechazado; tus cambios entran por pull request)."
   exit 0
 fi

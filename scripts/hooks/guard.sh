@@ -40,14 +40,14 @@ m '(^|[;&|"[:space:]])(printenv|env)[[:space:]]*($|[;&|"])'               && blo
 rama="$(git symbolic-ref --short -q HEAD 2>/dev/null || git rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
 if m 'git[[:space:]]+(commit|merge|rebase|cherry-pick)'; then
   case "$rama" in
-    main|master) block "operación de escritura de git sobre la rama protegida '$rama'. Crea una rama feat/<spec>-<slug> primero" ;;
+    main|master|develop) block "operación de escritura de git sobre la rama protegida '$rama'. Crea una rama feat/<spec>-<slug> primero" ;;
   esac
 fi
 if m 'git[[:space:]]+push'; then
   case "$rama" in
-    main|master) block "push desde la rama protegida '$rama'" ;;
+    main|master|develop) block "push desde la rama protegida '$rama'" ;;
   esac
-  m 'git[[:space:]]+push[^|;&]*[[:space:]:](main|master)([[:space:]]|$)' && block "push directo a main/master"
+  m 'git[[:space:]]+push[^|;&]*[[:space:]:](main|master|develop)([[:space:]]|$)' && block "push directo a main/master/develop"
 fi
 
 exit 0
